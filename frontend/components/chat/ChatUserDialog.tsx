@@ -31,28 +31,35 @@ export default function ChatUserDialog({
   });
 
   useEffect(() => {
-    const data = localStorage.getItem(params['id'] as string);
-    if (data) {
-      const jsonData = JSON.parse(data);
-      if (jsonData?.name && jsonData?.group_id) {
-        setOpen(false);
+    if (typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function') {
+      const data = window.localStorage.getItem(params['id'] as string);
+      if (data) {
+        const jsonData = JSON.parse(data);
+        if (jsonData?.name && jsonData?.group_id) {
+          setOpen(false);
+        }
       }
     }
   });
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const localData = localStorage.getItem(params['id'] as string);
+    const localData =
+      typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function'
+        ? window.localStorage.getItem(params['id'] as string)
+        : null;
     if (!localData) {
       try {
         const { data } = await axios.post(CHAT_GROUP_USERS_URL, {
           name: state.name,
           group_id: params['id'] as string,
         });
-        localStorage.setItem(
-          params['id'] as string,
-          JSON.stringify(data?.data)
-        );
+        if (typeof window !== 'undefined' && typeof window.localStorage?.setItem === 'function') {
+          window.localStorage.setItem(
+            params['id'] as string,
+            JSON.stringify(data?.data)
+          );
+        }
       } catch {
         toast.error('Something went wrong.please try again!');
       }

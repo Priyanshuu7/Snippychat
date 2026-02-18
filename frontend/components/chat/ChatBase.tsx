@@ -19,10 +19,12 @@ export default function ChatBase({
   const [open, setOpen] = useState(true);
   const [chatUser, setChatUser] = useState<GroupChatUserType>();
   useEffect(() => {
-    const data = localStorage.getItem(group.id);
-    if (data) {
-      const pData = JSON.parse(data);
-      setChatUser(pData);
+    if (typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function') {
+      const data = window.localStorage.getItem(group.id);
+      if (data) {
+        const pData = JSON.parse(data);
+        setChatUser(pData);
+      }
     }
   }, [group.id]);
 
